@@ -1,0 +1,52 @@
+global:
+  paymentApiKey: "local-dev-super-secret-key"
+
+ordersApi:
+  replicaCount: 2
+  image:
+    repository: orders-api
+    tag: "v0.1.0"
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 60
+
+paymentsService:
+  replicaCount: 2
+  image:
+    repository: payments-service
+    tag: "v0.1.0"
+    pullPolicy: IfNotPresent
+  service:
+    port: 8000
+  config:
+    simulateLatencyMs: "25"
+    failureRate: "0.0"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 60
+
+ingress:
+  enabled: true
+  className: nginx
+  host: orders.local

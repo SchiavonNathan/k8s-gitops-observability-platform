@@ -1,0 +1,9 @@
+# ConfigMap decouples non-sensitive runtime configuration from the container image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payments-config
+  namespace: apps
+data:
+  SIMULATE_LATENCY_MS: "25"
+  FAILURE_RATE: "0.0"

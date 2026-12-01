@@ -1,0 +1,33 @@
+# Least-privilege RBAC example: read-only ServiceAccount for SRE debugging in the apps namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sre-readonly
+  namespace: apps
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: apps-pod-reader
+  namespace: apps
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "services", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sre-readonly-binding
+  namespace: apps
+subjects:
+  - kind: ServiceAccount
+    name: sre-readonly
+    namespace: apps
+roleRef:
+  kind: Role
+  name: apps-pod-reader
+  apiGroup: rbac.authorization.k8s.io

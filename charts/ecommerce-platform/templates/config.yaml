@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: payments-secret
+type: Opaque
+stringData:
+  PAYMENT_API_KEY: {{ .Values.global.paymentApiKey | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payments-config
+data:
+  SIMULATE_LATENCY_MS: {{ .Values.paymentsService.config.simulateLatencyMs | quote }}
+  FAILURE_RATE: {{ .Values.paymentsService.config.failureRate | quote }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-config
+data:
+  PORT: {{ .Values.ordersApi.service.port | quote }}
+  PAYMENTS_SERVICE_URL: "http://payments-service.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.paymentsService.service.port }}"

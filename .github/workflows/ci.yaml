@@ -1,0 +1,46 @@
+name: CI - Lint, Build & Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  go-orders-api:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/orders-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Vet and Build Go API
+        run: |
+          go vet ./...
+          CGO_ENABLED=0 go build -o /tmp/orders-api .
+
+  python-payments-service:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/payments-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: python -m py_compile app.py
+
+  helm-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and Template Helm Chart
+        run: |
+          helm lint charts/ecommerce-platform
+          helm template ecommerce-platform charts/ecommerce-platform > /dev/null

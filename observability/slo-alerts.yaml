@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ecommerce-slo-alerts
+  namespace: observability
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: ecommerce.slo.rules
+      rules:
+        - alert: OrdersHighFailureRatio
+          expr: |
+            (
+              rate(orders_failed_total[5m])
+              /
+              clamp_min(rate(orders_created_total[5m]) + rate(orders_failed_total[5m]), 0.001)
+            ) > 0.05
+          for: 2m
+          labels:
+            severity: critical
+            service: orders-api
+          annotations:
+            summary: "Orders failure ratio above 5% SLO threshold"
+            description: "orders-api error ratio is {{ $value | humanizePercentage }} over the last 5 minutes."
+
+        - alert: AppPodCrashLooping
+          expr: |
+            rate(kube_pod_container_status_restarts_total{namespace="apps"}[5m]) * 60 > 0
+          for: 2m
+          labels:
+            severity: warning
+            namespace: apps
+          annotations:
+            summary: "Pod {{ $labels.pod }} is restarting frequently"
+            description: "Container {{ $labels.container }} in namespace apps has been restarting."

@@ -1,0 +1,17 @@
+# ClusterIP Service gives a stable internal IP and DNS name:
+# payments-service.apps.svc.cluster.local:8000
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-service
+  namespace: apps
+  labels:
+    app: payments-service
+spec:
+  type: ClusterIP
+  selector:
+    app: payments-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

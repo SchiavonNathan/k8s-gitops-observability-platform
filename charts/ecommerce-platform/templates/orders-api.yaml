@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  labels:
+    app: orders-api
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.ordersApi.replicaCount }}
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.ordersApi.service.port | quote }}
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: orders-api
+          image: "{{ .Values.ordersApi.image.repository }}:{{ .Values.ordersApi.image.tag }}"
+          imagePullPolicy: {{ .Values.ordersApi.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.ordersApi.service.port }}
+          envFrom:
+            - configMapRef:
+                name: orders-config
+            - secretRef:
+                name: payments-secret
+          resources:
+            {{- toYaml .Values.ordersApi.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-api
+  labels:
+    app: orders-api
+spec:
+  type: ClusterIP
+  selector:
+    app: orders-api
+  ports:
+    - name: http
+      port: {{ .Values.ordersApi.service.port }}
+      targetPort: http

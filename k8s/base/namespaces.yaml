@@ -1,0 +1,24 @@
+# Namespaces provide logical isolation for workloads, RBAC, and NetworkPolicies.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apps
+  labels:
+    environment: local
+    managed-by: phase1-manifests
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels:
+    environment: local
+    managed-by: phase4-observability
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+  labels:
+    environment: local
+    managed-by: phase5-gitops

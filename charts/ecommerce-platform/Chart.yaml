@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ecommerce-platform
+description: Helm chart for orders-api (Go) and payments-service (Python/FastAPI)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

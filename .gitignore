@@ -1,0 +1,24 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Go
+*.exe
+*.test
+*.out
+bin/
+
+# Local Secrets & Terraform
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
+kubeconfig

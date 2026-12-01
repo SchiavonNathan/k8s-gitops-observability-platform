@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orders-config
+  namespace: apps
+data:
+  PORT: "8080"
+  # Full Kubernetes internal DNS format: <service>.<namespace>.svc.cluster.local
+  PAYMENTS_SERVICE_URL: "http://payments-service.apps.svc.cluster.local:8000"
